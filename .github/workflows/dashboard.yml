@@ -74,6 +74,8 @@ jobs:
         run: |
           cp wp3_output/wp3_dashboard.json dashboard/data/wp3.json
           cp wp3_output/wp3_sources_and_assumptions.json dashboard/data/wp3_sources.json
+      - name: Exclude background monitoring data from public site
+        run: rm -f dashboard/data/wp1.json
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
