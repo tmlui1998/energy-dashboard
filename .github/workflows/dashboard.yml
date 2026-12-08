@@ -1,0 +1,90 @@
+name: Update and publish dashboard
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+    inputs:
+      rebuild_trajectories:
+        description: Recompute WP3 using the bundled weather data
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: nordic-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Restore historical operating state
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            wp1_hourly.csv
+            dashboard/data/wp1.json
+            dashboard/data/wp2.json
+          key: nordic-state-v1-${{ vars.ENABLE_PRICE_DATA || 'false' }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: nordic-state-v1-${{ vars.ENABLE_PRICE_DATA || 'false' }}-
+      - name: Update WP1 and WP2
+        env:
+          FINGRID_API_KEY: ${{ secrets.FINGRID_API_KEY }}
+          ENABLE_PRICE_DATA: ${{ vars.ENABLE_PRICE_DATA }}
+        run: python update_dashboard.py
+      - name: Save updated operating state
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            wp1_hourly.csv
+            dashboard/data/wp1.json
+            dashboard/data/wp2.json
+          key: nordic-state-v1-${{ vars.ENABLE_PRICE_DATA || 'false' }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Restore optional WP3 rebuild
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            wp3_output/wp3_dashboard.json
+            wp3_output/wp3_sources_and_assumptions.json
+          key: nordic-wp3-v1-${{ hashFiles('WP3_Trajectories.py', 'wp3_weather_cache/**') }}-${{ github.run_id }}
+          restore-keys: nordic-wp3-v1-${{ hashFiles('WP3_Trajectories.py', 'wp3_weather_cache/**') }}-
+      - name: Recompute trajectories on request
+        if: inputs.rebuild_trajectories == true
+        run: python WP3_Trajectories.py
+      - name: Cache recomputed WP3
+        if: inputs.rebuild_trajectories == true
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            wp3_output/wp3_dashboard.json
+            wp3_output/wp3_sources_and_assumptions.json
+          key: nordic-wp3-v1-${{ hashFiles('WP3_Trajectories.py', 'wp3_weather_cache/**') }}-${{ github.run_id }}
+      - name: Publish WP3 summaries
+        run: |
+          cp wp3_output/wp3_dashboard.json dashboard/data/wp3.json
+          cp wp3_output/wp3_sources_and_assumptions.json dashboard/data/wp3_sources.json
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dashboard
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
