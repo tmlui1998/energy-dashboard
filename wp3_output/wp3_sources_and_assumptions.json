@@ -1,0 +1,558 @@
+{
+  "model": "WP3 scenario trajectories; Finland first",
+  "scenario_weights": null,
+  "weather_years": [
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "weather_sites": {
+    "tampere": [
+      61.5,
+      23.76
+    ],
+    "vaasa": [
+      63.1,
+      21.6
+    ],
+    "oulu": [
+      65.01,
+      25.47
+    ],
+    "offshore_proxy": [
+      62.85,
+      20.8
+    ]
+  },
+  "seed": 42,
+  "paths_per_scenario": 1000,
+  "price_basis": "constant 2026 EUR (provisional 2022-to-2026 conversion factor)",
+  "inflation_factor_estimate": 1.12,
+  "sources": {
+    "S1": {
+      "title": "Finnish Energy, Electricity Year 2025, p.10 (preliminary)",
+      "url": "https://energia.fi/wp-content/uploads/2026/01/Electricity-Year-2025-1.pdf",
+      "use": "2025 demand 85 TWh and generation mix"
+    },
+    "S2": {
+      "title": "Fingrid, Prospects for electricity production and consumption, Q3 2026",
+      "url": "https://www.fingrid.fi/globalassets/dokumentit/fi/kantaverkko/kantaverkon-kehittaminen/best-estimate-q3-2026/fingrid_prospects-q3-2026-eng.pdf",
+      "use": "2030/2035 demand, wind, solar and storage ranges; 2026 storage, wind and solar"
+    },
+    "S3": {
+      "title": "Fingrid, Electricity System Vision 2040, final report, Oct 2025, tables 2–15",
+      "url": "https://www.fingrid.fi/globalassets/dokumentit/fi/kantaverkko/kantaverkon-kehittaminen/sahkojarjestelmavisio-2025/fingrid-sahkojarjestelmavisio-2040.-loppuraportti-10_2025.pdf",
+      "use": "2040 demand sectors and capacity by scenario; 14 TWh hydro reference"
+    },
+    "S4": {
+      "title": "IEA Wind TCP, Finland annual report 2025",
+      "url": "https://iea-wind.org/annual-report-2025-finland/",
+      "use": "2025 wind capacity and 28.1% reported capacity factor"
+    },
+    "S5": {
+      "title": "IRENA, Renewable Capacity Statistics 2026",
+      "url": "https://www.irena.org/-/media/Files/IRENA/Agency/Publication/2026/Mar/IRENA_DAT_RE_Capacity_Statistics_2026.pdf",
+      "use": "2025 solar and hydro installed capacity"
+    },
+    "S6": {
+      "title": "ENTSO-E/ENTSOG, TYNDP 2024 Scenarios Methodology Report, tables 7/8 and section 14",
+      "url": "https://2024.entsos-tyndp-scenarios.eu/wp-content/uploads/2024/07/TYNDP_2024_Scenarios_Methodology_Report_240708.pdf",
+      "use": "2030/2040/2050 fuels (EUR2022/GJ), carbon (EUR2022/tCO2)"
+    },
+    "S7": {
+      "title": "World Bank, Pink Sheet, December 2026",
+      "url": "https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Pink-Sheet-December-2026.pdf",
+      "use": "2025 and Nov 2026 commodity benchmark prices; not fitted history"
+    },
+    "S8": {
+      "title": "European Commission, Carbon Market Report 2026",
+      "url": "https://climate.ec.europa.eu/document/download/55aa1fb6-55a5-4ba7-b375-77ab6423980c_en?filename=com_2026_596_en.pdf",
+      "use": "2025 EUA auction mean 73.43 EUR/tCO2"
+    },
+    "S9": {
+      "title": "European Commission, Auctioning of allowances",
+      "url": "https://climate.ec.europa.eu/areas-action/carbon-markets/eu-emissions-trading-system-eu-ets/auctioning-allowances_en",
+      "use": "June–November 2026 EUA reference mean 82.75 EUR/tCO2"
+    },
+    "S10": {
+      "title": "Statistics Finland, domestic fuels, table 12gb",
+      "url": "https://pxdata.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__ehi/12gb.px/",
+      "use": "Forest chip price data source; initial 40 EUR/MWh is an estimate"
+    },
+    "S11": {
+      "title": "Open-Meteo Historical Weather API (ERA5 reanalysis)",
+      "url": "https://open-meteo.com/en/docs/historical-weather-api",
+      "use": "hourly temperature, 100 m wind, irradiance, precipitation; free endpoint for noncommercial use"
+    },
+    "S12": {
+      "title": "Copernicus Climate Data Store, ERA5 hourly time series",
+      "url": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels-timeseries",
+      "use": "underlying reanalysis, DOI 10.24381/1cf1ad76"
+    },
+    "S13": {
+      "title": "Fingrid, Main Grid Development Plan 2026–2035, pp.45–47",
+      "url": "https://www.fingrid.fi/globalassets/dokumentit/en/publications/main-grid-development-plan/fingrid_main-grid-development-plan-2026-2035.pdf",
+      "use": "Aurora Line 2 in 2034, EstLink 3 and Fenno-Skan 3 in 2038; latter replaces 400 MW"
+    },
+    "S14": {
+      "title": "Fingrid, commercial transfer capacity after Aurora Line",
+      "url": "https://www.fingrid.fi/en/news/news/2024/the-transmission-capacity-between-finland-and-northern-sweden-will-increase-when-the-aurora-line-transmission-link-is-completed/",
+      "use": "FI–SE1 reference 2000 MW both directions"
+    },
+    "S15": {
+      "title": "Fingrid/Elering, EstLink 3 planning",
+      "url": "https://www.fingrid.fi/en/news/news/2022/elering-and-fingrid-begin-planning-of-third-submarine-cable-connection-between-estonia-and-finland/",
+      "use": "initial EstLink 3 capacity range 700–1000 MW"
+    },
+    "S16": {
+      "title": "Fingrid, FI–NO4 trading capacity",
+      "url": "https://www.fingrid.fi/en/news/news/2023/change-in-the-handling-of-transmission-capacity-between-finland-and-norway-from-early-2024/",
+      "use": "approx. ±100 MW reference"
+    },
+    "S17": {
+      "title": "World Bank, Guidebook for Economic and Financial Analysis of Regional Electricity Projects, table 6 (IPCC defaults)",
+      "url": "https://ppp.worldbank.org/public-private-partnership/sites/ppp.worldbank.org/files/2022-04/Guidebook_for_Economic_and_Financial_Analysis_of_Regional_Electricity_Projects.pdf",
+      "use": "CO2 emission factors, net calorific basis"
+    },
+    "S18": {
+      "title": "Danish Energy Agency, Technology Data for Generation of Electricity and District Heating",
+      "url": "https://ens.dk/en/analyses-and-statistics/technology-data-generation-electricity-and-district-heating",
+      "use": "reference catalogue for future calibration; efficiencies/O&M below are engineering estimates"
+    },
+    "S19": {
+      "title": "Finland, updated National Energy and Climate Plan 2024",
+      "url": "https://webgate.ec.europa.eu/circabc-ewpp/d/d/workspace/SpacesStore/7c1d97c5-9a21-47b0-8f87-dc4a6d470a52/details",
+      "use": "coal phase-out from May 2029, subject to exceptions"
+    },
+    "S20": {
+      "title": "ENTSO-E TYNDP 2024 input datasets",
+      "url": "https://2024.entsos-tyndp-scenarios.eu/download/",
+      "use": "future improvements: PECD weather, hydro inflows, other Nordic zones, grid and capacities"
+    },
+    "S21": {
+      "title": "ECB historical exchange rates",
+      "url": "https://data.ecb.europa.eu/data/concepts/united-states-dollar",
+      "use": "FX source for commodity price calibration; no actual FX conversion executed here"
+    },
+    "S22": {
+      "title": "EEX EUA primary auction reports",
+      "url": "https://www.eex.com/en/markets/environmentals/eu-ets1-eu-ets2-auctions/eu-ets1-auctions",
+      "use": "future historical carbon parameter fitting"
+    },
+    "S23": {
+      "title": "Eurostat HICP annual data",
+      "url": "https://ec.europa.eu/eurostat/databrowser/view/prc_hicp_aind/default/table",
+      "use": "reference for future inflation rebasing; factor below is provisional"
+    }
+  },
+  "assumptions": {
+    "base_2026_demand_twh_est": {
+      "industry": 34.0,
+      "data_centres": 3.0,
+      "hydrogen": 0.2,
+      "household_heat": 16.0,
+      "district_heat": 3.5,
+      "transport": 2.3,
+      "other": 28.0
+    },
+    "base_capacity_gw_mixed_published_est": {
+      "onshore_wind": 10.0,
+      "offshore_wind": 0.04,
+      "solar": 2.0,
+      "nuclear": 4.4,
+      "hydro": 3.22,
+      "chp": 4.5,
+      "other_thermal": 0.5,
+      "storage": 1.6
+    },
+    "scenario_anchors": {
+      "stable_supply": {
+        "demand_total": [
+          106,
+          110,
+          138,
+          165
+        ],
+        "demand2040": [
+          44,
+          21,
+          9,
+          16,
+          10,
+          10,
+          28
+        ],
+        "cap2030": [
+          13,
+          0.04,
+          4,
+          4.6,
+          3.22,
+          4,
+          0.5,
+          4
+        ],
+        "cap2035": [
+          14,
+          0.04,
+          10,
+          4.6,
+          3.22,
+          3.5,
+          0.25,
+          6
+        ],
+        "cap2040": [
+          15,
+          0.04,
+          18,
+          7.2,
+          3.22,
+          3,
+          0,
+          7
+        ],
+        "cap2050": [
+          20,
+          0.04,
+          25,
+          7.2,
+          3.22,
+          2.5,
+          0.5,
+          10
+        ]
+      },
+      "flexibly_forward": {
+        "demand_total": [
+          112,
+          140,
+          173,
+          210
+        ],
+        "demand2040": [
+          48,
+          8,
+          46,
+          16,
+          16,
+          10,
+          29
+        ],
+        "cap2030": [
+          13,
+          1,
+          5,
+          4.6,
+          3.22,
+          3.5,
+          0.5,
+          1.8
+        ],
+        "cap2035": [
+          17,
+          5,
+          12,
+          4.6,
+          3.22,
+          2.5,
+          0.25,
+          2
+        ],
+        "cap2040": [
+          20,
+          12,
+          19,
+          4.6,
+          3.22,
+          2,
+          0,
+          2
+        ],
+        "cap2050": [
+          25,
+          20,
+          28,
+          4.6,
+          3.22,
+          1.8,
+          1,
+          8
+        ]
+      },
+      "power_to_data": {
+        "demand_total": [
+          123,
+          162,
+          213,
+          255
+        ],
+        "demand2040": [
+          57,
+          71,
+          15,
+          16,
+          12,
+          10,
+          32
+        ],
+        "cap2030": [
+          15,
+          0.1,
+          6,
+          4.6,
+          3.22,
+          4,
+          1,
+          5.2
+        ],
+        "cap2035": [
+          33,
+          1,
+          15,
+          4.6,
+          3.22,
+          3.5,
+          3,
+          9
+        ],
+        "cap2040": [
+          42,
+          2,
+          43,
+          5.4,
+          3.22,
+          3,
+          5,
+          31
+        ],
+        "cap2050": [
+          52,
+          5,
+          55,
+          5.4,
+          3.22,
+          2.5,
+          5,
+          40
+        ]
+      },
+      "highway_h2": {
+        "demand_total": [
+          123,
+          162,
+          267,
+          315
+        ],
+        "demand2040": [
+          59,
+          27,
+          106,
+          16,
+          18,
+          10,
+          31
+        ],
+        "cap2030": [
+          15,
+          0.1,
+          6,
+          4.6,
+          3.22,
+          3.5,
+          0.5,
+          5.2
+        ],
+        "cap2035": [
+          33,
+          1,
+          15,
+          4.6,
+          3.22,
+          2.5,
+          0.75,
+          9
+        ],
+        "cap2040": [
+          52,
+          3,
+          40,
+          4.6,
+          3.22,
+          2,
+          1,
+          11
+        ],
+        "cap2050": [
+          64,
+          8,
+          52,
+          4.6,
+          3.22,
+          1.8,
+          2,
+          18
+        ]
+      }
+    },
+    "demand_sigma_est": {
+      "industry": 0.03,
+      "data_centres": 0.1,
+      "hydrogen": 0.15,
+      "household_heat": 0.015,
+      "district_heat": 0.05,
+      "transport": 0.05,
+      "other": 0.02
+    },
+    "fuel_start_mixed_est": {
+      "gas": 80.0,
+      "coal": 19.0,
+      "oil": 60.0,
+      "biomass": 40.0,
+      "nuclear_fuel": 6.854400000000001,
+      "carbon": 82.75
+    },
+    "fuel_anchor_years": [
+      2030,
+      2040,
+      2050
+    ],
+    "fuel_anchors_rebased": {
+      "gas": [
+        25.401600000000002,
+        22.982400000000002,
+        20.160000000000004
+      ],
+      "coal": [
+        7.257600000000001,
+        6.451200000000001,
+        6.451200000000001
+      ],
+      "oil": [
+        47.1744,
+        45.964800000000004,
+        44.352000000000004
+      ],
+      "biomass": [
+        40.0,
+        41.99999999999999,
+        45.0
+      ],
+      "nuclear_fuel": [
+        6.854400000000001,
+        6.854400000000001,
+        6.854400000000001
+      ],
+      "carbon": [
+        127.00800000000002,
+        164.64000000000001,
+        188.16000000000003
+      ]
+    },
+    "ou_kappa_est": [
+      0.8,
+      0.5,
+      0.6,
+      0.35,
+      0.2
+    ],
+    "ou_sigma_est": [
+      0.45,
+      0.3,
+      0.3,
+      0.18,
+      0.08
+    ],
+    "jump_rate_est": [
+      0.2,
+      0.15,
+      0.15,
+      0.05,
+      0.0
+    ],
+    "correlation_order": [
+      "gas",
+      "coal",
+      "oil",
+      "biomass",
+      "carbon"
+    ],
+    "correlation_est": [
+      [
+        1.0,
+        0.6,
+        0.45,
+        0.2,
+        0.25
+      ],
+      [
+        0.6,
+        1.0,
+        0.5,
+        0.15,
+        0.25
+      ],
+      [
+        0.45,
+        0.5,
+        1.0,
+        0.15,
+        0.15
+      ],
+      [
+        0.2,
+        0.15,
+        0.15,
+        1.0,
+        0.1
+      ],
+      [
+        0.25,
+        0.25,
+        0.15,
+        0.1,
+        1.0
+      ]
+    ],
+    "carbon_phi_est": 0.93,
+    "carbon_sigma_est": 0.25,
+    "grid_links": {
+      "fi_se1": [
+        2000,
+        800,
+        2034
+      ],
+      "fi_se3": [
+        1200,
+        400,
+        2038
+      ],
+      "fi_ee": [
+        1000,
+        850,
+        2038
+      ],
+      "fi_no4": [
+        100,
+        0,
+        2051
+      ]
+    },
+    "capacity_factor_targets_est": [
+      0.34,
+      0.44,
+      0.11
+    ],
+    "storage_charge_discharge_efficiency_est": 0.95,
+    "coal_phaseout": "2029-05-01 (S19); apply in WP4; coal trajectory kept for external regions",
+    "disclaimers": [
+      "2040 is S3; 2030/2035 total demand S2 or estimated; other intermediate capacities mixed/estimated; 2050 estimated.",
+      "No historical statistical calibration of stochastic parameters. Weather uses 5 years only, point proxies rather than fleet/catchment measurements.",
+      "Hydro budget is precipitation proxy; do not treat as calibrated inflow or reservoir volume.",
+      "CHP fuel split and heat constraints, storage dispatch, outages, cross-border flow and clearing price belong to WP4.",
+      "All paths conditional on structural scenario; no scenario probabilities; shared European monthly fuel path IDs."
+    ]
+  }
+}
