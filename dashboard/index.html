@@ -1,13 +1,169 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nordic Energy Forecast</title>
-<link rel="stylesheet" href="style.css">
-<script src="https://cdn.plot.ly/plotly-4.1.1.min.js" defer></script><script src="app.js" defer></script></head>
-<body><main>
-<header><div class="eyebrow">INDEPENDENT ENERGY MARKET RESEARCH · FINLAND FIRST</div><h1>Nordic Energy Forecast</h1><p>Finnish electricity price outlook and long-term energy scenarios</p><div id="status" role="status">Loading latest published results…</div><button id="refresh">Refresh data</button></header>
-<nav aria-label="Forecast sections">
-<button data-tab="short" aria-selected="true">Short-term forecast</button><button data-tab="long" aria-selected="false">Long-term forecast</button></nav>
-<section id="short"><h2>Short-term price outlook · 168 hours</h2><p id="short-note" class="muted"></p><article><label>Model <select id="short-model"><option value="sarimax">SARIMAX + uncertainty</option><option value="all">Compare models</option><option value="lasso_var">LASSO-VAR</option><option value="ensemble">Ensemble</option><option value="naive">Seasonal naive</option></select></label><div id="short-chart" class="chart"></div></article></section>
-<section id="long" hidden><h2>Long-term energy scenarios · 2027–2050</h2><p id="long-note" class="muted"></p><article><div class="controls"><label>Scenario <select id="scenario"></select></label><label>Variable <select id="long-field"></select></label></div><div id="long-chart" class="chart"></div></article><article><label>Commodity <select id="fuel-field"></select></label><div id="fuel-chart" class="chart"></div></article><details><summary>Sources, assumptions and limitations</summary><ul id="limitations"></ul><div id="sources"></div></details></section>
-<footer>Independent educational project; not affiliated with AFRY, Fingrid or Nord Pool. Timestamps displayed in UTC. <a href="https://data.fingrid.fi/en/about">Fingrid open data</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> (Fingrid-generated data; aggregated hourly). <a href="https://sahkotin.fi/api">Sähkötin API</a> (spot data owned by Nord Pool; enabled only with appropriate rights). <a href="https://open-meteo.com/en/docs/historical-weather-api">Open-Meteo / ERA5</a>. Model outputs are research estimates, not trading advice.</footer>
-</main></body></html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Nordic Energy Forecast</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.plot.ly/plotly-4.1.1.min.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="eyebrow">INDEPENDENT ENERGY MARKET RESEARCH &nbsp; / &nbsp; FINLAND</div>
+        <h1>Nordic Energy Forecast<span>.</span></h1>
+        <p>Electricity market outlook &amp; energy transition scenarios</p>
+        <div class="statusline">
+          <div id="status" role="status">Loading latest published results…</div>
+          <button id="refresh">Refresh data</button>
+        </div>
+      </header>
+      <nav aria-label="Forecast sections">
+        <button data-tab="short" aria-selected="true">01 &nbsp; Short-term forecast</button>
+        <button data-tab="long" aria-selected="false">02 &nbsp; Long-term outlook</button>
+      </nav>
+      <section id="short">
+        <div class="sectionhead">
+          <div class="eyebrow">MARKET OUTLOOK / HOURLY</div>
+          <h2>Electricity price · 14-day window</h2>
+          <p>Seven days of observed Finnish spot prices and seven days of model forecasts.</p>
+        </div>
+        <article>
+          <div class="charthead">
+            <div>
+              <h3>Finnish electricity price</h3>
+              <span class="muted">EUR/MWh · UTC · SARIMAX + EGARCH</span>
+            </div>
+            <span class="tag">90% predictive interval</span>
+          </div>
+          <div id="short-chart" class="chart"></div>
+          <p id="short-note" class="muted"></p>
+        </article>
+        <article class="method">
+          <div class="eyebrow">MODEL METHODOLOGY</div>
+          <h3>SARIMAX + EGARCH</h3>
+          <div class="equation">
+            <i>P</i><sub>t</sub> = β<sup>⊤</sup><i>X</i><sub>t</sub> + <i>u</i><sub>t</sub><br> (1 −
+            φ<i>B</i>)(1 − Φ<i>B</i><sup>24</sup>)<i>u</i><sub>t</sub> = <i>c</i> + (1 + θ<i>B</i>)ε<sub>t</sub>
+          </div>
+          <p>
+            SARIMAX(1,0,1)(1,0,0)<sub>24</sub> estimates expected prices using past price dynamics, daily
+            seasonality and available load, wind, hydro, nuclear, industrial CHP and net imports. Future
+            explanatory inputs repeat the previous week.
+          </p>
+          <div class="equation">
+            ε<sub>t</sub> = <i>s</i> σ<sub>t</sub><i>z</i><sub>t</sub><br> log σ<sub>t</sub><sup>2</sup> = ω +
+            α(|<i>z</i><sub>t−1</sub>| − E|<i>z</i>|) + γ<i>z</i><sub>t−1</sub> + β<sub>g</sub> log
+            σ<sub>t−1</sub><sup>2</sup>
+          </div>
+          <p>
+            EGARCH(1,1,1) models changing residual volatility with standardized Student-t shocks; <i>s</i>
+            restores the residual scale. The 5th–95th percentiles of 1,000 simulated paths quantify conditional
+            uncertainty. <i>B</i> is the lag operator.
+          </p>
+        </article>
+      </section>
+      <section id="long" hidden>
+        <div class="sectionhead">
+          <div class="eyebrow">ENERGY TRANSITION / 2027–2050</div>
+          <h2>Long-term energy market outlook</h2>
+          <p id="long-note"></p>
+        </div>
+        <article class="scenario-panel">
+          <label for="scenario">Structural scenario</label>
+          <select id="scenario">
+            <option value="stable_supply">Stable Supply — Firm generation-led</option>
+            <option value="flexibly_forward">Flexibly Forward — Flexible electrification</option>
+            <option value="power_to_data">Power to Data — Data centre-led demand</option>
+            <option value="highway_h2">Highway to H₂ — Hydrogen-led electrification</option>
+          </select>
+          <p id="scenario-desc"></p>
+          <span class="muted">Scenario names adapted from Fingrid’s Electricity System Vision 2040; no
+          probability assigned. Years beyond 2040 are extrapolations.</span>
+        </article>
+        <article>
+          <div class="charthead">
+            <div>
+              <h3>01 / Wholesale electricity price outlook</h3>
+              <span class="muted">Annual indicative price · real EUR2026/MWh electricity</span>
+            </div>
+            <span class="tag">Marginal-cost proxy</span>
+          </div>
+          <div id="price-chart" class="chart"></div>
+          <p id="scarcity" class="muted"></p>
+        </article>
+        <article>
+          <div class="charthead">
+            <div>
+              <h3>02 / Commodity price trajectories</h3>
+              <span class="muted">Shared across structural scenarios · real EUR2026</span>
+            </div>
+            <select id="fuel-field" aria-label="Commodity group">
+              <option value="fuel">Fuel prices (€/MWh thermal)</option>
+              <option value="carbon">EU ETS carbon (€/tCO₂)</option>
+            </select>
+          </div>
+          <div id="fuel-chart" class="chart"></div>
+        </article>
+        <div class="grid">
+          <article>
+            <h3>03 / Electricity demand</h3>
+            <span class="muted">Annual consumption · TWh</span>
+            <div id="demand-chart" class="chart"></div>
+          </article>
+          <article>
+            <h3>04 / Domestic electricity production</h3>
+            <span class="muted">Annual dispatched generation by technology · TWh</span>
+            <div id="production-chart" class="chart"></div>
+            <p id="balance" class="muted"></p>
+          </article>
+        </div>
+        <article class="method">
+          <div class="eyebrow">MODEL METHODOLOGY</div>
+          <h3>Fundamental, scenario-based merit order</h3>
+          <div class="equation">
+            <i>MC</i><sub>i,t</sub> = (<i>F</i><sub>i,t</sub> + <i>e</i><sub>i</sub> × <i>C</i><sub>t</sub>) /
+            η<sub>i</sub> + <i>VOM</i><sub>i</sub><br> <i>P</i><sub>t</sub> ≈ <i>MC</i><sub>marginal,t</sub>
+            &nbsp; · &nbsp; <span class="nowrap"><i>P̄</i><sub>y</sub> = Σ<i>P</i><sub>t</sub> /
+            <i>N</i><sub>y</sub></span>
+          </div>
+          <p>
+            Fuel price <i>F</i> (€/MWh thermal), emission factor <i>e</i> (tCO₂/MWh thermal), carbon price
+            <i>C</i> (€/tCO₂), efficiency η and variable operation and maintenance costs determine the marginal
+            cost of thermal generation. Hourly demand is met by the least-cost available generation and assumed
+            imports. Annual prices are the mean of hourly marginal costs; shortages use an assumed penalty of
+            €1,000/MWh or higher if costs exceed it.
+          </p>
+          <div class="equation">
+            <i>D</i><sub>y</sub> = Σ<sub>s</sub> <i>D</i><sub>s,y</sub> &nbsp; · &nbsp; <i>G</i><sub>i,y</sub> =
+            Σ<sub>t</sub> <i>g</i><sub>i,t</sub> Δ<i>t</i> / 10<sup>6</sup>
+          </div>
+          <p>
+            Demand combines electricity use by sectors. Production sums dispatched hourly MW into TWh. Renewable
+            availability uses the same five historical weather years. Price bands show the range of these
+            weather analogues; demand bands show the structural model’s P05–P95. Fuel paths use WP3’s stochastic
+            trajectory model.
+          </p>
+          <p class="notice">
+            Indicative scenario model, not an actual Nordic market-clearing simulation or a validated
+            wholesale-price forecast. Storage, flexibility, exports and negative bids are not modelled.
+          </p>
+        </article>
+        <details>
+          <summary>Sources, assumptions and limitations</summary>
+          <ul id="limitations"></ul>
+          <div id="sources"></div>
+        </details>
+      </section>
+      <footer>
+        Independent educational project; not affiliated with AFRY, Fingrid or Nord Pool. Timestamps displayed in
+        UTC. <a href="https://data.fingrid.fi/en/about">Fingrid open data</a> · <a
+        href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> (Fingrid-generated data; aggregated
+        hourly). <a href="https://sahkotin.fi/api">Sähkötin API</a> (spot data owned by Nord Pool; enabled only
+        with appropriate rights). <a href="https://open-meteo.com/en/docs/historical-weather-api">Open-Meteo /
+        ERA5</a>. Model outputs are research estimates, not trading advice.
+      </footer>
+    </main>
+  </body>
+</html>
