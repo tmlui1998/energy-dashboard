@@ -15,7 +15,7 @@ SCARCITY = 1000.0  # assumed shortage penalty, not an exchange price cap
 def dispatch(row, weather, fuels):
     h = wp3.hourly_inputs(row, weather)
     n = len(h)
-    load = h.load_mw.to_numpy()
+    load = h.load_mw.to_numpy(copy=True)
     load *= row.demand_total_twh * 1e6 / load.sum()
     month = h.index.month.to_numpy() - 1
     f = fuels.loc[row.year].iloc[month]
