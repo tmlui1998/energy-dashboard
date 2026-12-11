@@ -24,6 +24,8 @@ def now():
 
 def main():
     status = {"checked_at_utc": now(), "wp1": "pending", "wp2": "pending"}
+    if not PRICES:
+        (DATA / "wp2.json").unlink(missing_ok=True)
     if not os.getenv("FINGRID_API_KEY"):
         status.update(wp1="FINGRID_API_KEY missing", wp2="Waiting for live data")
         write("status.json", status)
@@ -58,10 +60,13 @@ def main():
             if not df["price_eur_mwh"].notna().any():
                 df["price_eur_mwh"] = wp1.spot_price(df.index.min(), df.index.max()+pd.Timedelta(hours=1))  # align to existing index
                 wp1.save_data(df)
-            predictions, _, _ = wp2.fit_with_more_history(df)
+            predictions, _, _ = wp2.fit_with_more_history(df, include_var=False)
+            history_index = pd.date_range(end=predictions.index[0]-pd.Timedelta(hours=1), periods=168, freq="h", name="timestamp_utc")
+            history = df["price_eur_mwh"].reindex(history_index).to_frame()
             write("wp2.json", {"issued_at_utc": now(), "zone": "FI",
                                "forecast_origin_utc": (predictions.index[0]-pd.Timedelta(hours=1)).isoformat(),
-                               "forecast": records(predictions),
+                               "history": records(history),
+                               "forecast": records(predictions[["sarimax","p05","p50","p95"]]),
                                "note": "P05–P95: conditional SARIMAX + EGARCH interval; future external predictors use weekly persistence."})
             status["wp2"] = "Updated"
     except Exception as exc:
