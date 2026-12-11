@@ -57,11 +57,14 @@ jobs:
           path: |
             wp3_output/wp3_dashboard.json
             wp3_output/wp3_sources_and_assumptions.json
-          key: nordic-wp3-v1-${{ hashFiles('WP3_Trajectories.py', 'wp3_weather_cache/**') }}-${{ github.run_id }}
-          restore-keys: nordic-wp3-v1-${{ hashFiles('WP3_Trajectories.py', 'wp3_weather_cache/**') }}-
+            wp3_output/wp3_market_proxy.json
+          key: nordic-wp3-v2-${{ hashFiles('WP3_Trajectories.py', 'WP3_Price_Proxy.py', 'wp3_weather_cache/**') }}-${{ github.run_id }}
+          restore-keys: nordic-wp3-v2-${{ hashFiles('WP3_Trajectories.py', 'WP3_Price_Proxy.py', 'wp3_weather_cache/**') }}-
       - name: Recompute trajectories on request
         if: inputs.rebuild_trajectories == true
         run: python WP3_Trajectories.py
+      - name: Derive indicative electricity prices and production
+        run: python WP3_Price_Proxy.py
       - name: Cache recomputed WP3
         if: inputs.rebuild_trajectories == true
         uses: actions/cache/save@v4
@@ -69,9 +72,11 @@ jobs:
           path: |
             wp3_output/wp3_dashboard.json
             wp3_output/wp3_sources_and_assumptions.json
-          key: nordic-wp3-v1-${{ hashFiles('WP3_Trajectories.py', 'wp3_weather_cache/**') }}-${{ github.run_id }}
+            wp3_output/wp3_market_proxy.json
+          key: nordic-wp3-v2-${{ hashFiles('WP3_Trajectories.py', 'WP3_Price_Proxy.py', 'wp3_weather_cache/**') }}-${{ github.run_id }}
       - name: Publish WP3 summaries
         run: |
+          cp wp3_output/wp3_market_proxy.json dashboard/data/wp3_market_proxy.json
           cp wp3_output/wp3_dashboard.json dashboard/data/wp3.json
           cp wp3_output/wp3_sources_and_assumptions.json dashboard/data/wp3_sources.json
       - name: Exclude background monitoring data from public site
