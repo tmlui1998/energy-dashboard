@@ -31,7 +31,7 @@ def training_data(df):
     return df
 
 
-def forecast(df, horizon=HORIZON):
+def forecast(df, horizon=HORIZON, include_var=True):
     """Return hourly price forecasts and simulated price trajectories."""
     from statsmodels.tsa.statespace.sarimax import SARIMAX
     from arch import arch_model
@@ -47,7 +47,7 @@ def forecast(df, horizon=HORIZON):
     x = df.reindex(columns=FEATURES).ffill(limit=3).dropna(axis=1)
     x = x.loc[:, x.std() > 1e-8]
     if x.empty:
-        raise ValueError("LASSO-VAR requires at least one complete energy predictor.")
+        raise ValueError("SARIMAX requires at least one complete energy predictor.")
     y = df[PRICE]
     index = pd.date_range(df.index[-1] + pd.Timedelta(hours=1),
                           periods=horizon, freq="h", name="timestamp_utc")
@@ -96,6 +96,9 @@ def forecast(df, horizon=HORIZON):
     result["volatility"] = np.sqrt(simulation.residual_variance.iloc[-1].to_numpy()) * scale
     result["prob_negative"] = (paths < 0).mean(axis=0)
 
+    if not include_var:
+        return result.drop(columns="naive"), None, paths
+
     # 4. LASSO-VAR: jointly predict price and energy-system variables.
     z = pd.concat([y, x], axis=1)
     scaler = StandardScaler()
@@ -117,11 +120,11 @@ def forecast(df, horizon=HORIZON):
     return result, var, paths
 
 
-def fit_with_more_history(df, horizon=HORIZON):
+def fit_with_more_history(df, horizon=HORIZON, include_var=True):
     """Try the same SARIMAX; append one older week only when necessary."""
     for attempt in range(MAX_BACKFILLS + 1):
         try:
-            return forecast(df, horizon)
+            return forecast(df, horizon, include_var=include_var)
         except MoreHistoryNeeded as error:
             if attempt == MAX_BACKFILLS:
                 raise RuntimeError(f"Still unable to fit after {MAX_BACKFILLS} extra weeks.") from error
