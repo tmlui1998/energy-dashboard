@@ -23,31 +23,7 @@ BASE_YEAR = 2026
 N_PATHS = 1000
 
 # Each source is an actual publication or dataset, not a fictional citation.
-SOURCES = {
-    "S1": {"title": "Finnish Energy, Electricity Year 2025, p.10 (preliminary)", "url": "https://energia.fi/wp-content/uploads/2026/01/Electricity-Year-2025-1.pdf", "use": "2025 demand 85 TWh and generation mix"},
-    "S2": {"title": "Fingrid, Prospects for electricity production and consumption, Q3 2026", "url": "https://www.fingrid.fi/globalassets/dokumentit/fi/kantaverkko/kantaverkon-kehittaminen/best-estimate-q3-2026/fingrid_prospects-q3-2026-eng.pdf", "use": "2030/2035 demand, wind, solar and storage ranges; 2026 storage, wind and solar"},
-    "S3": {"title": "Fingrid, Electricity System Vision 2040, final report, Oct 2025, tables 2–15", "url": "https://www.fingrid.fi/globalassets/dokumentit/fi/kantaverkko/kantaverkon-kehittaminen/sahkojarjestelmavisio-2025/fingrid-sahkojarjestelmavisio-2040.-loppuraportti-10_2025.pdf", "use": "2040 demand sectors and capacity by scenario; 14 TWh hydro reference"},
-    "S4": {"title": "IEA Wind TCP, Finland annual report 2025", "url": "https://iea-wind.org/annual-report-2025-finland/", "use": "2025 wind capacity and 28.1% reported capacity factor"},
-    "S5": {"title": "IRENA, Renewable Capacity Statistics 2026", "url": "https://www.irena.org/-/media/Files/IRENA/Agency/Publication/2026/Mar/IRENA_DAT_RE_Capacity_Statistics_2026.pdf", "use": "2025 solar and hydro installed capacity"},
-    "S6": {"title": "ENTSO-E/ENTSOG, TYNDP 2024 Scenarios Methodology Report, tables 7/8 and section 14", "url": "https://2024.entsos-tyndp-scenarios.eu/wp-content/uploads/2024/07/TYNDP_2024_Scenarios_Methodology_Report_240708.pdf", "use": "2030/2040/2050 fuels (EUR2022/GJ), carbon (EUR2022/tCO2)"},
-    "S7": {"title": "World Bank, Pink Sheet, December 2026", "url": "https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Pink-Sheet-December-2026.pdf", "use": "2025 and Nov 2026 commodity benchmark prices; not fitted history"},
-    "S8": {"title": "European Commission, Carbon Market Report 2026", "url": "https://climate.ec.europa.eu/document/download/55aa1fb6-55a5-4ba7-b375-77ab6423980c_en?filename=com_2026_596_en.pdf", "use": "2025 EUA auction mean 73.43 EUR/tCO2"},
-    "S9": {"title": "European Commission, Auctioning of allowances", "url": "https://climate.ec.europa.eu/areas-action/carbon-markets/eu-emissions-trading-system-eu-ets/auctioning-allowances_en", "use": "June–November 2026 EUA reference mean 82.75 EUR/tCO2"},
-    "S10": {"title": "Statistics Finland, domestic fuels, table 12gb", "url": "https://pxdata.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__ehi/12gb.px/", "use": "Forest chip price data source; initial 40 EUR/MWh is an estimate"},
-    "S11": {"title": "Open-Meteo Historical Weather API (ERA5 reanalysis)", "url": "https://open-meteo.com/en/docs/historical-weather-api", "use": "hourly temperature, 100 m wind, irradiance, precipitation; free endpoint for noncommercial use"},
-    "S12": {"title": "Copernicus Climate Data Store, ERA5 hourly time series", "url": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels-timeseries", "use": "underlying reanalysis, DOI 10.24381/1cf1ad76"},
-    "S13": {"title": "Fingrid, Main Grid Development Plan 2026–2035, pp.45–47", "url": "https://www.fingrid.fi/globalassets/dokumentit/en/publications/main-grid-development-plan/fingrid_main-grid-development-plan-2026-2035.pdf", "use": "Aurora Line 2 in 2034, EstLink 3 and Fenno-Skan 3 in 2038; latter replaces 400 MW"},
-    "S14": {"title": "Fingrid, commercial transfer capacity after Aurora Line", "url": "https://www.fingrid.fi/en/news/news/2024/the-transmission-capacity-between-finland-and-northern-sweden-will-increase-when-the-aurora-line-transmission-link-is-completed/", "use": "FI–SE1 reference 2000 MW both directions"},
-    "S15": {"title": "Fingrid/Elering, EstLink 3 planning", "url": "https://www.fingrid.fi/en/news/news/2022/elering-and-fingrid-begin-planning-of-third-submarine-cable-connection-between-estonia-and-finland/", "use": "initial EstLink 3 capacity range 700–1000 MW"},
-    "S16": {"title": "Fingrid, FI–NO4 trading capacity", "url": "https://www.fingrid.fi/en/news/news/2023/change-in-the-handling-of-transmission-capacity-between-finland-and-norway-from-early-2024/", "use": "approx. ±100 MW reference"},
-    "S17": {"title": "World Bank, Guidebook for Economic and Financial Analysis of Regional Electricity Projects, table 6 (IPCC defaults)", "url": "https://ppp.worldbank.org/public-private-partnership/sites/ppp.worldbank.org/files/2022-04/Guidebook_for_Economic_and_Financial_Analysis_of_Regional_Electricity_Projects.pdf", "use": "CO2 emission factors, net calorific basis"},
-    "S18": {"title": "Danish Energy Agency, Technology Data for Generation of Electricity and District Heating", "url": "https://ens.dk/en/analyses-and-statistics/technology-data-generation-electricity-and-district-heating", "use": "reference catalogue for future calibration; efficiencies/O&M below are engineering estimates"},
-    "S19": {"title": "Finland, updated National Energy and Climate Plan 2024", "url": "https://webgate.ec.europa.eu/circabc-ewpp/d/d/workspace/SpacesStore/7c1d97c5-9a21-47b0-8f87-dc4a6d470a52/details", "use": "coal phase-out from May 2029, subject to exceptions"},
-    "S20": {"title": "ENTSO-E TYNDP 2024 input datasets", "url": "https://2024.entsos-tyndp-scenarios.eu/download/", "use": "future improvements: PECD weather, hydro inflows, other Nordic zones, grid and capacities"},
-    "S21": {"title": "ECB historical exchange rates", "url": "https://data.ecb.europa.eu/data/concepts/united-states-dollar", "use": "FX source for commodity price calibration; no actual FX conversion executed here"},
-    "S22": {"title": "EEX EUA primary auction reports", "url": "https://www.eex.com/en/markets/environmentals/eu-ets1-eu-ets2-auctions/eu-ets1-auctions", "use": "future historical carbon parameter fitting"},
-    "S23": {"title": "Eurostat HICP annual data", "url": "https://ec.europa.eu/eurostat/databrowser/view/prc_hicp_aind/default/table", "use": "reference for future inflation rebasing; factor below is provisional"},
-}
+
 # EST = our explicit modelling assumption, not a citation or calibrated estimate.
 # 2026 starting estimates from S1/S2/S3/S4/S5. Demand sectors and aggregate are EST.
 SECTORS = ["industry", "data_centres", "hydrogen", "household_heat", "district_heat", "transport", "other"]
@@ -168,11 +144,11 @@ def load_weather():
         land = [data[k] for k in ("tampere","vaasa","oulu")]
         temp = sum(d.temperature_2m for d in land)/3
         wind = (wind_cf(data["vaasa"].wind_speed_100m)+wind_cf(data["oulu"].wind_speed_100m))/2
-        offshore = wind_cf(data["offshore_proxy"].wind_speed_100m, rated=11)
+        offshore   = wind_cf(data["offshore_proxy"].wind_speed_100m, rated=11)
         irradiance = sum(d.shortwave_radiation for d in land)/3
-        cell_temp = temp + .03*irradiance  # simplified cell warming EST
-        solar = (irradiance/1000 * (1-.004*(cell_temp-25))*.85).clip(0,1)
-        precipitation = sum(d.precipitation for d in land)/3  # not actual catchment inflow
+        cell_temp  = temp + .03*irradiance  # simplified cell warming EST
+        solar      = (irradiance/1000 * (1-.004*(cell_temp-25))*.85).clip(0,1)
+        precipitation  = sum(d.precipitation for d in land)/3  # not actual catchment inflow
         profiles[year] = pd.DataFrame({"temperature_c":temp,"onshore_cf":wind,
                                         "offshore_cf":offshore,"solar_cf":solar,
                                         "precipitation_mm":precipitation})
@@ -218,25 +194,25 @@ def simulate_fuels(n, rng):
     Carbon uses a log trend plus AR(1) residual. Same EU market for each scenario.
     """
     dates = pd.date_range("2027-01-01", "2050-12-01",freq="MS",tz="UTC")
-    t = dates.year.to_numpy()+(dates.month.to_numpy()-1)/12
+    t     = dates.year.to_numpy()+(dates.month.to_numpy()-1)/12
     trend = np.column_stack([np.interp(t,[2026,2030,2040,2050],np.r_[FUEL_START[i],FUEL_ANCHORS[i]]) for i in range(len(FUELS))])
-    x = np.broadcast_to(np.log(FUEL_START[:5]),(n,5)).copy()
+    x     = np.broadcast_to(np.log(FUEL_START[:5]),(n,5)).copy()
     residual = np.zeros(n)
-    levels = np.empty((n,len(dates),6))
-    chol = np.linalg.cholesky(CORR)
+    levels   = np.empty((n,len(dates),6))
+    chol     = np.linalg.cholesky(CORR)
     dt = 1/12
     decay = np.exp(-KAPPA*dt)
     sd = SIGMA*np.sqrt((1-decay**2)/(2*KAPPA))
     for j in range(len(dates)):
-        z = rng.normal(size=(n,5)) @ chol.T  # gas, coal, oil, biomass, carbon
-        shock = np.column_stack([z[:,:4],rng.normal(size=n)])
+        z      = rng.normal(size=(n,5)) @ chol.T  # gas, coal, oil, biomass, carbon
+        shock  = np.column_stack([z[:,:4],rng.normal(size=n)])
         counts = rng.poisson(JUMP_RATE*dt,size=(n,5))
-        jump = counts*np.log(1.5)+np.sqrt(counts)*.2*rng.normal(size=(n,5))
-        x = np.log(trend[j,:5])+(x-np.log(trend[j,:5]))*decay+sd*shock+jump
+        jump   = counts*np.log(1.5)+np.sqrt(counts)*.2*rng.normal(size=(n,5))
+        x      = np.log(trend[j,:5])+(x-np.log(trend[j,:5]))*decay+sd*shock+jump
         residual = CARBON_PHI*residual+CARBON_SIGMA/np.sqrt(12)*z[:,4]
         levels[:,j,:5] = np.exp(x)
-        levels[:,j,5] = trend[j,5]*np.exp(residual)
-    cols = [f"{f}_eur_mwh_th" if f!="carbon" else "carbon_eur_tco2" for f in FUELS]
+        levels[:,j,5]  = trend[j,5]*np.exp(residual)
+    cols   = [f"{f}_eur_mwh_th" if f!="carbon" else "carbon_eur_tco2" for f in FUELS]
     result = pd.DataFrame(levels.reshape(-1,6),columns=cols)
     result.insert(0,"month_utc",np.tile(dates,n))
     result.insert(0,"path_id",np.repeat(np.arange(n),len(dates)))
@@ -246,8 +222,8 @@ def simulate_fuels(n, rng):
 def simulate_annual(n, rng, weather):
     """Return 4 x paths x years; path IDs link to common monthly commodity paths."""
     tables = []
-    hours = np.array([len(expected_hours(y)) for y in YEARS])
-    stats = weather.groupby(weather.index.year).agg({"onshore_cf":"mean","offshore_cf":"mean","solar_cf":"mean","precipitation_mm":"sum"})
+    hours  = np.array([len(expected_hours(y)) for y in YEARS])
+    stats  = weather.groupby(weather.index.year).agg({"onshore_cf":"mean","offshore_cf":"mean","solar_cf":"mean","precipitation_mm":"sum"})
     precip_ref = stats.precipitation_mm.mean()
     # Common weather years, preserving cross-variable dependence; one year per path/year.
     weather_ids = rng.choice(WEATHER_YEARS,size=(n,len(YEARS)))
@@ -255,7 +231,7 @@ def simulate_annual(n, rng, weather):
         d0,c0 = anchors(name)
         # Cross-sector correlated growth shocks (common economic factor + idiosyncratic).
         shocks = .5*rng.normal(size=(n,len(YEARS),1))+np.sqrt(.75)*rng.normal(size=(n,len(YEARS),len(SECTORS)))
-        d = d0[None,:,:]*np.exp(np.cumsum(DEMAND_SIGMA*shocks-.5*DEMAND_SIGMA**2,axis=1))
+        d      = d0[None,:,:]*np.exp(np.cumsum(DEMAND_SIGMA*shocks-.5*DEMAND_SIGMA**2,axis=1))
         # Path-specific deployment multiplier, non-negative capacity; EST 15% log SD.
         scale = np.exp(.15*rng.normal(size=(n,1,len(TECH)))-.5*.15**2)
         scale[:,:,3:5] = 1  # nuclear & hydro use explicit project/constant capacities instead
@@ -271,9 +247,10 @@ def simulate_annual(n, rng, weather):
         # Keep terminal 2050 nuclear anchors; dates are uncertain, capacity isn't forced to annual ramp.
         flat = pd.DataFrame(d.reshape(-1,len(SECTORS)),columns=[f"demand_{s}_twh" for s in SECTORS])
         flat["demand_total_twh"] = d.sum(axis=2).ravel()
-        for i,k in enumerate(TECH): flat[f"capacity_{k}_gw"] = c[:,:,i].ravel()
+        for i,k in enumerate(TECH): 
+            flat[f"capacity_{k}_gw"] = c[:,:,i].ravel()
         flat["storage_energy_gwh"] = (c[:,:,7]*np.interp(YEARS,[2026,2035,2050],[2,5,6])).ravel()
-        flat["weather_year"] = weather_ids.ravel()
+        flat["weather_year"]       = weather_ids.ravel()
         wt = stats.loc[weather_ids.ravel()].reset_index(drop=True)
         for k in ("onshore","offshore","solar"):
             flat[f"{k}_cf"] = wt[f"{k}_cf"].to_numpy()
@@ -299,9 +276,9 @@ def hourly_inputs(annual_row, weather):
     Leap-day from a nonleap analogue uses Feb 28. Hourly load weights are estimates.
     """
     year,wy = int(annual_row.year),int(annual_row.weather_year)
-    target = expected_hours(year)
+    target  = expected_hours(year)
     profile = weather.loc[weather.index.year==wy].copy()
-    key = profile.index.strftime("%m-%d %H:%M")
+    key     = profile.index.strftime("%m-%d %H:%M")
     profile.index = key
     target_key = target.strftime("%m-%d %H:%M")
     if not pd.Timestamp(f"{wy}-01-01").is_leap_year:
@@ -311,23 +288,27 @@ def hourly_inputs(annual_row, weather):
     hdd = (18-h.temperature_c).clip(lower=0).to_numpy()
     weekday = (target.dayofweek<5).astype(float)
     hour = target.hour.to_numpy()
-    weights = {"industry": .85+.15*weekday, "data_centres":np.ones(len(h)),
-               "hydrogen":np.ones(len(h)), "household_heat":.2+hdd,
-               "district_heat":.2+hdd, "transport":1+.4*((hour>=16)&(hour<=21)),
-               "other":.7+.3*((hour>=7)&(hour<=22))}
+    weights = {"industry"       : .85+.15*weekday, 
+               "data_centres"   :np.ones(len(h)),
+               "hydrogen"       :np.ones(len(h)), 
+               "household_heat" :.2+hdd,
+               "district_heat"  :.2+hdd, 
+               "transport"      :1+.4*((hour>=16)&(hour<=21)),
+               "other"          :.7+.3*((hour>=7)&(hour<=22))}
     for sector in SECTORS:
         w = weights[sector]
         h[f"load_{sector}_mw"] = annual_row[f"demand_{sector}_twh"]*1e6*w/w.sum()
     h["load_mw"] = h[[f"load_{s}_mw" for s in SECTORS]].sum(axis=1)
     for tech, col in [("onshore_wind","onshore_cf"),("offshore_wind","offshore_cf"),("solar","solar_cf")]:
         h[f"available_{tech}_mw"] = annual_row[f"capacity_{tech}_gw"]*1000*h[col]
-    for link in LINKS: h[f"capacity_{link}_mw"] = annual_row[f"capacity_{link}_mw"]
-    h["nuclear_nameplate_mw"] = annual_row.capacity_nuclear_gw*1000
-    h["hydro_nameplate_mw"] = annual_row.capacity_hydro_gw*1000
-    h["chp_nameplate_mw"] = annual_row.capacity_chp_gw*1000
+    for link in LINKS: 
+        h[f"capacity_{link}_mw"] = annual_row[f"capacity_{link}_mw"]
+    h["nuclear_nameplate_mw"]   = annual_row.capacity_nuclear_gw*1000
+    h["hydro_nameplate_mw"]     = annual_row.capacity_hydro_gw*1000
+    h["chp_nameplate_mw"]       = annual_row.capacity_chp_gw*1000
     h["other_thermal_nameplate_mw"] = annual_row.capacity_other_thermal_gw*1000
-    h["storage_power_mw"] = annual_row.capacity_storage_gw*1000
-    h["storage_energy_mwh"] = annual_row.storage_energy_gwh*1000
+    h["storage_power_mw"]       = annual_row.capacity_storage_gw*1000
+    h["storage_energy_mwh"]     = annual_row.storage_energy_gwh*1000
     return h
 
 
@@ -342,7 +323,8 @@ def plant_availability(technology, hours, rng):
     p_repair = min(1., 1/repair)
     p_fail = min(1., q*p_repair/(1-q))
     available = np.empty(hours,dtype=bool)
-    if hours == 0: return available
+    if hours == 0: 
+        return available
     available[0] = rng.random() >= q
     r = rng.random(hours-1)
     for i, u in enumerate(r,1):
@@ -369,12 +351,12 @@ def run(n=N_PATHS, seed=42):
     """Generate and save data; returns annual, monthly fuel, weather and dashboard tables."""
     if n < 1: raise ValueError("paths must be positive")
     OUT.mkdir(parents=True,exist_ok=True)
-    rng = np.random.default_rng(seed)
+    rng     = np.random.default_rng(seed)
     weather = load_weather()
-    annual = simulate_annual(n,rng,weather)
+    annual  = simulate_annual(n,rng,weather)
     monthly = simulate_fuels(n,rng)
-    a_cols = [c for c in annual if c.endswith(("_twh","_gw","_gwh","_mw","_proxy","_cf"))]
-    m_cols = [c for c in monthly if c.startswith(tuple(FUELS))]
+    a_cols  = [c for c in annual if c.endswith(("_twh","_gw","_gwh","_mw","_proxy","_cf"))]
+    m_cols  = [c for c in monthly if c.startswith(tuple(FUELS))]
     summary = quantiles(annual,["zone","scenario","year"],a_cols)
     fuel_summary = quantiles(monthly,["month_utc"],m_cols)
     annual.to_csv(OUT/"wp3_annual_paths.csv.gz",index=False)
@@ -423,3 +405,30 @@ if __name__ == "__main__":
         print(load_weather().describe().round(3))
     else:
         run(args.paths,args.seed)
+"""
+SOURCES = {
+    "S1": {"title": "Finnish Energy, Electricity Year 2025, p.10 (preliminary)", "url": "https://energia.fi/wp-content/uploads/2026/01/Electricity-Year-2025-1.pdf", "use": "2025 demand 85 TWh and generation mix"},
+    "S2": {"title": "Fingrid, Prospects for electricity production and consumption, Q3 2026", "url": "https://www.fingrid.fi/globalassets/dokumentit/fi/kantaverkko/kantaverkon-kehittaminen/best-estimate-q3-2026/fingrid_prospects-q3-2026-eng.pdf", "use": "2030/2035 demand, wind, solar and storage ranges; 2026 storage, wind and solar"},
+    "S3": {"title": "Fingrid, Electricity System Vision 2040, final report, Oct 2025, tables 2–15", "url": "https://www.fingrid.fi/globalassets/dokumentit/fi/kantaverkko/kantaverkon-kehittaminen/sahkojarjestelmavisio-2025/fingrid-sahkojarjestelmavisio-2040.-loppuraportti-10_2025.pdf", "use": "2040 demand sectors and capacity by scenario; 14 TWh hydro reference"},
+    "S4": {"title": "IEA Wind TCP, Finland annual report 2025", "url": "https://iea-wind.org/annual-report-2025-finland/", "use": "2025 wind capacity and 28.1% reported capacity factor"},
+    "S5": {"title": "IRENA, Renewable Capacity Statistics 2026", "url": "https://www.irena.org/-/media/Files/IRENA/Agency/Publication/2026/Mar/IRENA_DAT_RE_Capacity_Statistics_2026.pdf", "use": "2025 solar and hydro installed capacity"},
+    "S6": {"title": "ENTSO-E/ENTSOG, TYNDP 2024 Scenarios Methodology Report, tables 7/8 and section 14", "url": "https://2024.entsos-tyndp-scenarios.eu/wp-content/uploads/2024/07/TYNDP_2024_Scenarios_Methodology_Report_240708.pdf", "use": "2030/2040/2050 fuels (EUR2022/GJ), carbon (EUR2022/tCO2)"},
+    "S7": {"title": "World Bank, Pink Sheet, December 2026", "url": "https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Pink-Sheet-December-2026.pdf", "use": "2025 and Nov 2026 commodity benchmark prices; not fitted history"},
+    "S8": {"title": "European Commission, Carbon Market Report 2026", "url": "https://climate.ec.europa.eu/document/download/55aa1fb6-55a5-4ba7-b375-77ab6423980c_en?filename=com_2026_596_en.pdf", "use": "2025 EUA auction mean 73.43 EUR/tCO2"},
+    "S9": {"title": "European Commission, Auctioning of allowances", "url": "https://climate.ec.europa.eu/areas-action/carbon-markets/eu-emissions-trading-system-eu-ets/auctioning-allowances_en", "use": "June–November 2026 EUA reference mean 82.75 EUR/tCO2"},
+    "S10": {"title": "Statistics Finland, domestic fuels, table 12gb", "url": "https://pxdata.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__ehi/12gb.px/", "use": "Forest chip price data source; initial 40 EUR/MWh is an estimate"},
+    "S11": {"title": "Open-Meteo Historical Weather API (ERA5 reanalysis)", "url": "https://open-meteo.com/en/docs/historical-weather-api", "use": "hourly temperature, 100 m wind, irradiance, precipitation; free endpoint for noncommercial use"},
+    "S12": {"title": "Copernicus Climate Data Store, ERA5 hourly time series", "url": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels-timeseries", "use": "underlying reanalysis, DOI 10.24381/1cf1ad76"},
+    "S13": {"title": "Fingrid, Main Grid Development Plan 2026–2035, pp.45–47", "url": "https://www.fingrid.fi/globalassets/dokumentit/en/publications/main-grid-development-plan/fingrid_main-grid-development-plan-2026-2035.pdf", "use": "Aurora Line 2 in 2034, EstLink 3 and Fenno-Skan 3 in 2038; latter replaces 400 MW"},
+    "S14": {"title": "Fingrid, commercial transfer capacity after Aurora Line", "url": "https://www.fingrid.fi/en/news/news/2024/the-transmission-capacity-between-finland-and-northern-sweden-will-increase-when-the-aurora-line-transmission-link-is-completed/", "use": "FI–SE1 reference 2000 MW both directions"},
+    "S15": {"title": "Fingrid/Elering, EstLink 3 planning", "url": "https://www.fingrid.fi/en/news/news/2022/elering-and-fingrid-begin-planning-of-third-submarine-cable-connection-between-estonia-and-finland/", "use": "initial EstLink 3 capacity range 700–1000 MW"},
+    "S16": {"title": "Fingrid, FI–NO4 trading capacity", "url": "https://www.fingrid.fi/en/news/news/2023/change-in-the-handling-of-transmission-capacity-between-finland-and-norway-from-early-2024/", "use": "approx. ±100 MW reference"},
+    "S17": {"title": "World Bank, Guidebook for Economic and Financial Analysis of Regional Electricity Projects, table 6 (IPCC defaults)", "url": "https://ppp.worldbank.org/public-private-partnership/sites/ppp.worldbank.org/files/2022-04/Guidebook_for_Economic_and_Financial_Analysis_of_Regional_Electricity_Projects.pdf", "use": "CO2 emission factors, net calorific basis"},
+    "S18": {"title": "Danish Energy Agency, Technology Data for Generation of Electricity and District Heating", "url": "https://ens.dk/en/analyses-and-statistics/technology-data-generation-electricity-and-district-heating", "use": "reference catalogue for future calibration; efficiencies/O&M below are engineering estimates"},
+    "S19": {"title": "Finland, updated National Energy and Climate Plan 2024", "url": "https://webgate.ec.europa.eu/circabc-ewpp/d/d/workspace/SpacesStore/7c1d97c5-9a21-47b0-8f87-dc4a6d470a52/details", "use": "coal phase-out from May 2029, subject to exceptions"},
+    "S20": {"title": "ENTSO-E TYNDP 2024 input datasets", "url": "https://2024.entsos-tyndp-scenarios.eu/download/", "use": "future improvements: PECD weather, hydro inflows, other Nordic zones, grid and capacities"},
+    "S21": {"title": "ECB historical exchange rates", "url": "https://data.ecb.europa.eu/data/concepts/united-states-dollar", "use": "FX source for commodity price calibration; no actual FX conversion executed here"},
+    "S22": {"title": "EEX EUA primary auction reports", "url": "https://www.eex.com/en/markets/environmentals/eu-ets1-eu-ets2-auctions/eu-ets1-auctions", "use": "future historical carbon parameter fitting"},
+    "S23": {"title": "Eurostat HICP annual data", "url": "https://ec.europa.eu/eurostat/databrowser/view/prc_hicp_aind/default/table", "use": "reference for future inflation rebasing; factor below is provisional"},
+}
+"""
