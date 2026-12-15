@@ -1,5 +1,4 @@
 """WP2: read WP1 and forecast Finnish electricity prices.
-Install: pip install pandas numpy statsmodels arch scikit-learn
 """
 from pathlib import Path
 import json
@@ -15,10 +14,8 @@ FEATURES = ["load_mw", "wind_mw", "hydro_mw", "nuclear_mw",
             "industrial_chp_mw", "net_import_mw"]
 LAGS = [1, 2, 3, 24, 48, 168]
 
-
 class MoreHistoryNeeded(RuntimeError):
     """The existing training data are too short or SARIMAX did not converge."""
-
 
 def training_data(df):
     df = df.sort_index().asfreq("h")
@@ -29,7 +26,6 @@ def training_data(df):
     if len(missing):
         df = df.iloc[missing[-1] + 1:]
     return df
-
 
 def forecast(df, horizon=HORIZON, include_var=True):
     """Return hourly price forecasts and simulated price trajectories."""
@@ -63,8 +59,11 @@ def forecast(df, horizon=HORIZON, include_var=True):
     scaler = StandardScaler()
     x_train = scaler.fit_transform(x)
     x_future = np.resize(x_train[-168:], (horizon, x_train.shape[1]))
-    sarimax = SARIMAX(y, exog=x_train, order=(1, 0, 1),
-                      seasonal_order=(1, 0, 0, 24), trend="c").fit(disp=False, maxiter=300)
+    sarimax = SARIMAX(y, 
+                      exog  = x_train, 
+                      order = (1, 0, 1),
+                      seasonal_order = (1, 0, 0, 24), 
+                      trend = "c").fit(disp = False, maxiter = 300)
     if not sarimax.mle_retvals.get("converged", False):
         raise MoreHistoryNeeded(f"SARIMAX did not converge: {sarimax.mle_retvals}")
     print("SARIMAX converged:", sarimax.mle_retvals.get("converged"))
@@ -75,15 +74,22 @@ def forecast(df, horizon=HORIZON, include_var=True):
     scale = errors.std()
     if not np.isfinite(scale) or scale <= 0:
         raise ValueError("EGARCH requires variable price residuals.")
-    egarch = arch_model(errors / scale, mean="Zero", vol="EGARCH",
-                       p=1, o=1, q=1, dist="t", rescale=False).fit(disp="off")
+    egarch = arch_model(errors / scale, 
+                        mean = "Zero", 
+                        vol = "EGARCH",
+                        p = 1, 
+                        o = 1, 
+                        q = 1, 
+                        dist = "t", rescale = False).fit(disp = "off")
     if egarch.convergence_flag != 0:
         print("Warning: EGARCH fit did not converge.")
     rng = np.random.default_rng(42)
     nu = egarch.params["nu"]
     shocks_rng = lambda size: rng.standard_t(nu, size=size) * np.sqrt((nu-2)/nu)
-    simulation = egarch.forecast(horizon=horizon, method="simulation",
-                                simulations=SIMULATIONS, rng=shocks_rng)
+    simulation = egarch.forecast(horizon = horizon, 
+                                 method  = "simulation",
+                                 simulations = SIMULATIONS, 
+                                 rng     = shocks_rng)
     shocks = simulation.simulations.residuals[-1] * scale
     impulse = np.asarray(sarimax.impulse_responses(steps=horizon-1)).ravel()[:horizon]
     # Propagate each simulated innovation through the SARIMAX dynamics.
@@ -137,7 +143,6 @@ def fit_with_more_history(df, horizon=HORIZON, include_var=True):
 
 
 def walk_forward(df, days=7, horizon=24):
-    """Optional: evaluate daily rolling forecasts without accessing future actuals."""
     errors = []
     end = df[PRICE].last_valid_index()
     for day in range(days, 0, -1):
@@ -166,5 +171,3 @@ if __name__ == "__main__":
         "note": "EGARCH intervals are conditional SARIMAX intervals; inputs use last-week persistence."
     }
     (output / "dashboard_wp2.json").write_text(json.dumps(payload, indent=2))
-    # Optional, slower backtest:
-    # print(walk_forward(df, days=7))
