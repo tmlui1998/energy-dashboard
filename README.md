@@ -250,7 +250,7 @@ $$
 The dispatch algorithm sorts all available offers in ascending marginal cost and allocates output until demand is met. For the $i$-th resource in merit order:
 
 $$
-g_{i,t}=\min\!\left(A_{i,t},\max\!\left(0,L_t-\sum_{j<i} A_{j,t}\right)\right)
+g_{i,t}=\min\left(A_{i,t},\max\left(0,L_t-\sum_{j=1}^{i-1}A_{j,t}\right)\right)
 $$
 
 $$
