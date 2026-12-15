@@ -1,6 +1,6 @@
 # Nordic Energy Forecast
 
-An energy market modelling project focused on Finland to predict short-term electricity price prediction with long-term energy transition scenarios, examining how demand, generation, electricity imports, fuel costs and carbon prices influence wholesale electricity prices.
+An independent energy market modelling project focused on Finland. The interactive dashboard combines short-term electricity price prediction with long-term energy transition scenarios, examining how demand, generation, electricity imports, fuel costs and carbon prices influence wholesale electricity prices.
 
 ## Methodology
 
@@ -18,7 +18,7 @@ The project follows two complementary approaches. Short-term prediction uses sta
 
 Hourly electricity consumption, generation and cross-border power flows are collected from [Fingrid Open Data](https://data.fingrid.fi/en/about). Finnish day-ahead prices are sourced from [Sähkötin](https://sahkotin.fi/api), subject to applicable data publication and caching rights. Historical weather observations are obtained from [Open-Meteo](https://open-meteo.com/en/docs/historical-weather-api).
 
-Net electricity imports are estimated from the power balance:
+Observations are aligned to an hourly UTC time series and saved as a CSV. Sub-hourly observations are averaged to hourly values. The first download requests 90 days of history; subsequent updates retrieve only new timestamps. Any missing values are retained rather than treated as zero. Net electricity imports are estimated from the power balance:
 
 $$
 I_t = D_t - G_t
@@ -34,7 +34,7 @@ The model forecasts Finnish day-ahead electricity prices in EUR/MWh at hourly re
 
 The Seasonal Autoregressive Integrated Moving Average with Exogenous Variables (SARIMAX) model captures persistence and daily seasonality in electricity prices while accounting for the physical state of the energy system.
 
-The implemented specification is $\operatorname{SARIMAX}(1,0,1)(1,0,0)_{24}$:
+The implemented specification is $\mathrm{SARIMAX}(1,0,1)(1,0,0)_{24}$:
 
 $$
 P_t = \boldsymbol{\beta}^{\mathsf{T}} X_t + u_t
@@ -83,7 +83,7 @@ Expanding the seasonal AR terms shows that the model also contains an interactio
 
 The Exponential Generalised Autoregressive Conditional Heteroskedasticity model estimates how the uncertainty of price innovations changes over time. Electricity price volatility can increase after outages, unexpected demand or renewable generation changes; positive and negative shocks need not have equal effects.
 
-The SARIMAX residuals are scaled by their sample standard deviation before fitting $\operatorname{EGARCH}(1,1,1)$ with standardised Student-t innovations:
+The SARIMAX residuals are scaled by their sample standard deviation before fitting $\mathrm{EGARCH}(1,1,1)$ with standardised Student-t innovations:
 
 $$
 \varepsilon_t = \sigma_t z_t
@@ -206,7 +206,7 @@ x_{t+\Delta t}=\mu_t+(x_t-\mu_t)e^{-\kappa\Delta t}
 $$
 
 $$
-F_t=e^{x_t},\qquad N_t\sim\operatorname{Poisson}(\lambda\Delta t)
+F_t=e^{x_t},\qquad N_t\sim\mathrm{Poisson}(\lambda\Delta t)
 $$
 
 Here $x_t=\log F_t$, $\mu_t$ is the log equilibrium price anchor, $\kappa$ is the mean-reversion rate, $\sigma$ is diffusion volatility, $Z_t$ represents correlated normal shocks, and $J_t$ is the compound jump term with Poisson intensity $\lambda$. Monthly steps use $\Delta t=1/12$ year. Gas, coal, oil, biomass and carbon innovations are correlated using an assumed correlation matrix; nuclear-fuel innovations are independent.
