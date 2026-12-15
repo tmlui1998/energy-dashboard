@@ -1,4 +1,4 @@
-"""Build only the public dashboard JSON; invoke the existing WP1/WP2 scripts."""
+"""Build dashboard JSON"""
 import os
 import json
 from pathlib import Path
