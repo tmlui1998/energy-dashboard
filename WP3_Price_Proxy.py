@@ -1,4 +1,4 @@
-"""Indicative Finnish single-zone marginal-cost model; no live data or WP4 required."""
+""" Finnish single-zone marginal-cost model; no live data"""
 import json
 from pathlib import Path
 import numpy as np
@@ -25,30 +25,45 @@ def dispatch(row, weather, fuels):
         eta, emissions, vom, *_ = wp3.PLANT[tech]
         return (f[fuel + "_eur_mwh_th_p50"].to_numpy() + emissions*carbon)/eta + vom
 
-    flat = lambda x: np.full(n, x)
-    hydro = min(row.capacity_hydro_gw*1000*.97, row.hydro_energy_budget_twh_proxy*1e6/n)
-    chp = row.capacity_chp_gw*1000
+    flat     = lambda x: np.full(n, x)
+    hydro    = min(row.capacity_hydro_gw*1000*.97, row.hydro_energy_budget_twh_proxy*1e6/n)
+    chp      = row.capacity_chp_gw*1000
     import_cap = .7*sum(row[f"capacity_{link}_mw"] for link in wp3.LINKS)
-    gas = cost("gas_ccgt", "gas")
-    cap = np.column_stack([h.available_onshore_wind_mw, h.available_offshore_wind_mw,
-        h.available_solar_mw, flat(hydro), flat(row.capacity_nuclear_gw*1000*.92),
-        flat(chp*.65*.94), flat(chp*.35*.95), flat(row.capacity_other_thermal_gw*1000*.95), flat(import_cap)])
-    bid = np.column_stack([flat(2), flat(2), flat(1), flat(3), cost("nuclear","nuclear_fuel"),
-        cost("biomass","biomass"), gas, cost("gas_ocgt","gas"), .5*gas+15])
-    order = np.argsort(bid, axis=1, kind="stable")
+    gas      = cost("gas_ccgt", "gas")
+    cap      = np.column_stack([h.available_onshore_wind_mw, 
+                                h.available_offshore_wind_mw,
+                                h.available_solar_mw, 
+                                flat(hydro), 
+                                flat(row.capacity_nuclear_gw*1000*.92),
+                                flat(chp*.65*.94), 
+                                flat(chp*.35*.95), 
+                                flat(row.capacity_other_thermal_gw*1000*.95), 
+                                flat(import_cap)])
+    bid      = np.column_stack([flat(2), 
+                                flat(2), 
+                                flat(1), 
+                                flat(3), 
+                                cost("nuclear","nuclear_fuel"),
+                                cost("biomass","biomass"), 
+                                gas, 
+                                cost("gas_ocgt","gas"), .
+                                5*gas+15])
+    order      = np.argsort(bid, axis=1, kind="stable")
     sorted_cap = np.take_along_axis(cap, order, axis=1)
     sorted_bid = np.take_along_axis(bid, order, axis=1)
-    before = np.cumsum(sorted_cap, axis=1)-sorted_cap
+    before     = np.cumsum(sorted_cap, axis=1)-sorted_cap
     dispatched = np.minimum(sorted_cap, np.maximum(0, load[:,None]-before))
-    shortage = np.maximum(0, load-cap.sum(axis=1))
-    price = np.max(np.where(dispatched>1e-8, sorted_bid, 0), axis=1)
-    price = np.where(shortage>1e-6, np.maximum(price, SCARCITY), price)
-    original = np.empty_like(dispatched)
+    shortage   = np.maximum(0, load-cap.sum(axis=1))
+    price      = np.max(np.where(dispatched>1e-8, sorted_bid, 0), axis=1)
+    price      = np.where(shortage>1e-6, np.maximum(price, SCARCITY), price)
+    original   = np.empty_like(dispatched)
     np.put_along_axis(original, order, dispatched, axis=1)
     assert np.allclose(original.sum(axis=1)+shortage, load)
-    values = {k:float(v) for k,v in zip(TECH, original.sum(axis=0)/1e6)}
-    values.update(price=float(price.mean()), unserved_twh=float(shortage.sum()/1e6),
-                  shortage_hours_pct=float((shortage>1e-6).mean()*100), demand_twh=float(load.sum()/1e6))
+    values     = {k:float(v) for k,v in zip(TECH, original.sum(axis=0)/1e6)}
+    values.update(price        = float(price.mean()), 
+                  unserved_twh = float(shortage.sum()/1e6),
+                  shortage_hours_pct = float((shortage>1e-6).mean()*100), 
+                  demand_twh   = float(load.sum()/1e6))
     return values
 
 def main():
