@@ -46,7 +46,7 @@ def dispatch(row, weather, fuels):
                                 cost("nuclear","nuclear_fuel"),
                                 cost("biomass","biomass"), 
                                 gas, 
-                                cost("gas_ocgt","gas"), .
+                                cost("gas_ocgt","gas"),
                                 5*gas+15])
     order      = np.argsort(bid, axis=1, kind="stable")
     sorted_cap = np.take_along_axis(cap, order, axis=1)
