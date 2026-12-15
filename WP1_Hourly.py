@@ -1,7 +1,5 @@
-"""WP1: download and save Finnish energy data; refresh at most hourly.
-Install: pip install pandas
+"""WP1: download and save Finnish energy data; refresh hourly.
 """
-
 import os
 import json
 import time
@@ -17,20 +15,20 @@ HISTORY_DAYS = 90  # only used when no CSV exists
 BACKFILL_DAYS = 7
 _api_key = None
 DATASETS = {
-    "load_mw": 124,
-    "generation_mw": 74,
-    "wind_mw": 75,
-    "nuclear_mw": 188,
-    "hydro_mw": 191,
+    "load_mw"        : 124,
+    "generation_mw"  : 74,
+    "wind_mw"        : 75,
+    "nuclear_mw"     : 188,
+    "hydro_mw"       : 191,
     "industrial_chp_mw": 202,
-    "flow_fi_se1_mw": 60,  # signed flow, positive = export from FI
-    "flow_fi_se3_mw": 61,
-    "flow_fi_ee_mw": 55,
+    "flow_fi_se1_mw" : 60,  # signed flow, positive = export from FI
+    "flow_fi_se3_mw" : 61,
+    "flow_fi_ee_mw"  : 55,
 }
 
 
 def get_json(url, params, headers=None):
-    request = Request(url + "?" + urlencode(params), headers=headers or {})
+    request = Request(url + "?" + urlencode(params), headers = headers or {})
     with urlopen(request, timeout=30) as response:
         return json.load(response)
 
@@ -44,7 +42,8 @@ def fingrid(dataset, key, start, end):
         try:
             data = get_json(
                 f"https://data.fingrid.fi/api/datasets/{dataset}/data",
-                {"startTime": start.isoformat(), "endTime": stop.isoformat(),
+                {"startTime": start.isoformat(), 
+                 "endTime"  : stop.isoformat(),
                  "pageSize": 10000},
                 {"x-api-key": key},
             )
@@ -58,23 +57,23 @@ def fingrid(dataset, key, start, end):
             print(f"  Dataset {dataset} unavailable {start.date()}–{stop.date()}: {type(error).__name__}")
         start = stop
     if not parts:
-        return pd.Series(dtype=float, index=pd.DatetimeIndex([], tz="UTC"))
+        return pd.Series(dtype = float, index = pd.DatetimeIndex([], tz = "UTC"))
     series = pd.to_numeric(pd.concat(parts), errors="coerce")
     series = series[~series.index.duplicated(keep="last")].sort_index()
     return series.resample("h").mean()
 
-
 def spot_price(start, end):
-    """Sähkötin: Finnish day-ahead prices (EUR/MWh, no VAT).
+    """Finnish day-ahead prices (EUR/MWh, no VAT).
     Download in monthly chunks for a full year's history.
     """
     parts = []
     while start < end:
         stop = min(start + pd.Timedelta(days=30), end)
         try:
-            data = get_json("https://sahkotin.fi/prices", {
-                "start": start.isoformat(), "end": stop.isoformat(), "quarter": ""
-            })
+            data = get_json("https://sahkotin.fi/prices", 
+                            {"start": start.isoformat(), 
+                             "end"  : stop.isoformat(), 
+                             "quarter": ""})
             df = pd.DataFrame(data["prices"])
             if not df.empty:
                 df["date"] = pd.to_datetime(df["date"], utc=True)
@@ -88,7 +87,6 @@ def spot_price(start, end):
     prices = pd.concat(parts).sort_index()
     return prices[~prices.index.duplicated(keep="last")].resample("h").mean()
 
-
 def weather(start, end):
     """Historical weather reanalysis at Tampere, a representative point.
     Archive has a delay; recent unavailable hours remain missing.
@@ -97,13 +95,14 @@ def weather(start, end):
                       - pd.Timedelta(days=6))
     if archive_end <= start:
         return pd.DataFrame(index=pd.DatetimeIndex([], tz="UTC"))
-    data = get_json("https://archive-api.open-meteo.com/v1/archive", {
-        "latitude": 61.50, "longitude": 23.76, "timezone": "GMT",
-        "start_date": start.date().isoformat(),
-        "end_date": (archive_end - pd.Timedelta(seconds=1)).date().isoformat(),
-        "hourly": "temperature_2m,wind_speed_10m,shortwave_radiation",
-        "wind_speed_unit": "ms",
-    })
+    data = get_json("https://archive-api.open-meteo.com/v1/archive", 
+                    {"latitude" : 61.50, 
+                     "longitude": 23.76, 
+                     "timezone" : "GMT",
+                     "start_date": start.date().isoformat(),
+                     "end_date" : (archive_end - pd.Timedelta(seconds=1)).date().isoformat(),
+                     "hourly"   : "temperature_2m,wind_speed_10m,shortwave_radiation",
+                     "wind_speed_unit": "ms",})
     df = pd.DataFrame(data["hourly"]).set_index("time")
     df.index = pd.to_datetime(df.index, utc=True)
     return df.rename(columns={"temperature_2m": "temperature_c",
@@ -113,7 +112,6 @@ def weather(start, end):
 
 def download_data(start, end, key=None):
     """Return one hourly pandas DataFrame. No forecasting or imputation.
-    Hourly means can include partial samples; validate completeness in WP2.
     """
     key = key or os.getenv("FINGRID_API_KEY") or getpass("Fingrid API key: ")
     df = pd.DataFrame(index=pd.date_range(start, end, freq="h", inclusive="left"))
@@ -154,7 +152,6 @@ def api_key():
         _api_key = os.getenv("FINGRID_API_KEY") or getpass("Fingrid API key: ")
     return _api_key
 
-
 def save_data(df):
     df = df.sort_index()
     df.index.name = "timestamp_utc"
@@ -162,7 +159,6 @@ def save_data(df):
     df.to_csv(temporary)
     temporary.replace(DATA_FILE)
     return df
-
 
 def load_data():
     """Read existing CSV; at most hourly, download only new timestamps."""
